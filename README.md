@@ -1,0 +1,2 @@
+# MeetingLens
+Intelligent Meeting Companion
