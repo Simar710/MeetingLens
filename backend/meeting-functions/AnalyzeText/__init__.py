@@ -1,6 +1,7 @@
 import logging
 import azure.functions as func
 import os
+import json
 from azure.ai.textanalytics import TextAnalyticsClient
 from azure.core.credentials import AzureKeyCredential
 
@@ -17,19 +18,20 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             status_code=500
         )
 
-    # Get the transcribed text from the request body
-    try:
-        req_body = req.get_json()
-    except ValueError:
-        return func.HttpResponse("Invalid JSON", status_code=400)
-
-    transcript = req_body.get('transcript')
+    # Get the transcript from the request
+    transcript = req.get_json().get('transcript')
     if not transcript:
         return func.HttpResponse("No transcript provided.", status_code=400)
 
-    # Analyze the transcript using Azure AI Language
-    client = TextAnalyticsClient(endpoint=language_endpoint, credential=AzureKeyCredential(language_key))
-    response = client.extract_key_phrases(documents=[transcript])
+    # Initialize the Text Analytics Client
+    text_analytics_client = TextAnalyticsClient(endpoint=language_endpoint, credential=AzureKeyCredential(language_key))
+
+    # Analyze the transcript
+    response = text_analytics_client.extract_key_phrases(documents=[transcript])
     key_phrases = response[0].key_phrases if response else []
 
-    return func.HttpResponse(f"Extracted Key Phrases: {', '.join(key_phrases)}")
+    return func.HttpResponse(
+        body=json.dumps({"key_phrases": key_phrases}),
+        mimetype="application/json",
+        status_code=200
+    )
