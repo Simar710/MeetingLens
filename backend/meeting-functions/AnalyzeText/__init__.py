@@ -1,6 +1,7 @@
 import logging
 import azure.functions as func
 import os
+
 import json
 from azure.ai.textanalytics import TextAnalyticsClient
 from azure.core.credentials import AzureKeyCredential
