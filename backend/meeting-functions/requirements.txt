@@ -7,3 +7,5 @@ azure-cognitiveservices-speech
 azure-cognitiveservices-vision-computervision
 azure-ai-textanalytics
 azure-cosmos
+openai
+pydub
